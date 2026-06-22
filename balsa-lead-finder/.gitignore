@@ -1,0 +1,8 @@
+.env
+service_account.json
+data/checkpoint.json
+data/leads_backup_*.json
+__pycache__/
+*.pyc
+.venv/
+venv/
