@@ -8,6 +8,7 @@ import urllib.robotparser
 from urllib.parse import urlparse
 
 import config
+from utils.stealth import random_user_agent
 
 _cache: dict[str, urllib.robotparser.RobotFileParser] = {}
 
@@ -28,6 +29,11 @@ def _get_parser(url: str) -> urllib.robotparser.RobotFileParser:
 
 
 def can_fetch(url: str) -> bool:
-    """Retourne True si USER_AGENT est autorisé à récupérer cette URL."""
+    """Retourne True si on est autorisé à récupérer cette URL.
+
+    Vérifie robots.txt sauf si RESPECT_ROBOTS_TXT=false (usage perso local
+    uniquement, voir config.py)."""
+    if not config.RESPECT_ROBOTS_TXT:
+        return True
     parser = _get_parser(url)
-    return parser.can_fetch(config.USER_AGENT, url)
+    return parser.can_fetch(random_user_agent(), url)

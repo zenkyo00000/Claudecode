@@ -43,21 +43,15 @@ def check(website_url: str) -> dict:
     try:
         resp = requests.get(
             website_url,
-            headers={"User-Agent": config.USER_AGENT},
+            headers={"User-Agent": config.ANALYZER_USER_AGENT},
             timeout=config.REQUEST_TIMEOUT_SECONDS,
             allow_redirects=True,
         )
     except requests.RequestException as exc:
         logger.info("Site inaccessible (%s): %s", website_url, exc)
-        return {
-            "website_status": "aucun",
-            "is_https": False,
-            "is_mobile_friendly": None,
-            "has_analytics": None,
-            "http_status": None,
-        }
+        return dict(_NO_WEBSITE_RESULT)
     finally:
-        time.sleep(config.REQUEST_DELAY_SECONDS)
+        time.sleep(config.ANALYZER_REQUEST_DELAY_SECONDS)
 
     html = resp.text.lower()
     is_https = resp.url.startswith("https://")

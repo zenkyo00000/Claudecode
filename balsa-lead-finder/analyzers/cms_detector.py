@@ -25,14 +25,14 @@ def detect(website_url: str) -> str:
     try:
         resp = requests.get(
             website_url,
-            headers={"User-Agent": config.USER_AGENT},
+            headers={"User-Agent": config.ANALYZER_USER_AGENT},
             timeout=config.REQUEST_TIMEOUT_SECONDS,
         )
     except requests.RequestException as exc:
         logger.info("CMS non détectable (%s): %s", website_url, exc)
         return "inconnu"
     finally:
-        time.sleep(config.REQUEST_DELAY_SECONDS)
+        time.sleep(config.ANALYZER_REQUEST_DELAY_SECONDS)
 
     haystack = resp.text.lower() + " ".join(resp.headers.values()).lower()
 

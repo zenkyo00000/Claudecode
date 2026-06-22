@@ -2,15 +2,15 @@
 
 ATTENTION (voir README) : les conditions d'utilisation de Pages Jaunes
 limitent l'extraction automatisée de leur contenu. Ce module vérifie
-robots.txt avant chaque requête et respecte un délai minimal entre les
-appels (config.REQUEST_DELAY_SECONDS), mais il reste de la responsabilité
-de l'utilisateur de valider la conformité légale de cet usage avant une
-utilisation en production. Les sélecteurs HTML ci-dessous ont été vérifiés
-contre le balisage réel du site (juin 2026) mais devront probablement être
-ajustés si Pages Jaunes change sa structure.
+robots.txt avant chaque requête (sauf si RESPECT_ROBOTS_TXT=false, usage
+perso) et fait tourner User-Agent + délai aléatoire entre deux requêtes
+(utils/stealth.py), mais il reste de la responsabilité de l'utilisateur de
+valider la conformité légale de cet usage avant une utilisation en
+production. Les sélecteurs HTML ci-dessous ont été vérifiés contre le
+balisage réel du site (juin 2026) mais devront probablement être ajustés
+si Pages Jaunes change sa structure.
 """
 import logging
-import time
 from urllib.parse import parse_qs, urlparse
 
 import requests
@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup
 
 import config
 from utils.robots import can_fetch
+from utils.stealth import random_delay, random_headers
 
 logger = logging.getLogger(__name__)
 
@@ -44,17 +45,13 @@ def search(region: str, category: str, max_results: int = None) -> list[dict]:
         return []
 
     try:
-        resp = requests.get(
-            url,
-            headers={"User-Agent": config.USER_AGENT},
-            timeout=config.REQUEST_TIMEOUT_SECONDS,
-        )
+        resp = requests.get(url, headers=random_headers(), timeout=config.REQUEST_TIMEOUT_SECONDS)
         resp.raise_for_status()
     except requests.RequestException as exc:
         logger.warning("Erreur de requête Pages Jaunes (%s / %s): %s", region, category, exc)
         return []
     finally:
-        time.sleep(config.REQUEST_DELAY_SECONDS)
+        random_delay()
 
     soup = BeautifulSoup(resp.text, "lxml")
     city = region.split(" QC")[0].strip()

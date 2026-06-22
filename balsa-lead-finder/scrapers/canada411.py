@@ -1,17 +1,30 @@
-"""Scraper 411.ca (anciennement Canada411).
+"""Scraper 411.ca.
 
-Mêmes réserves que pages_jaunes.py : vérifie robots.txt et respecte un
-délai entre requêtes, mais la conformité ToS reste à valider par
-l'utilisateur avant un usage en production (voir README).
+Note sur "Canada411" : la marque Canada411 fait aujourd'hui uniquement de
+la recherche de particuliers (pages blanches) — son formulaire de
+recherche d'entreprises redirige vers yellowpages.ca, qui est le même
+moteur/la même société que Pages Jaunes (pagesjaunes.ca est la version
+française de Yellow Pages Canada). Il n'y a donc pas de scraper Canada411
+séparé : ça serait juste re-scraper Pages Jaunes sous un autre nom. 411.ca
+est, lui, un annuaire d'entreprises distinct.
+
+⚠️ Non vérifié en conditions réelles : ce site a renvoyé un 403 Forbidden
+constant pendant le développement (probable blocage par réputation d'IP
+datacenter plutôt qu'un vrai défi JS/CAPTCHA — testé aussi bien avec
+requests qu'avec un vrai navigateur Playwright). Les sélecteurs ci-dessous
+sont donc une estimation à valider/ajuster toi-même en inspectant le HTML
+réel depuis ta connexion (F12 sur une page de résultats 411.ca).
+
+Mêmes réserves que pages_jaunes.py côté ToS et robots.txt (voir README).
 """
 import logging
-import time
 
 import requests
 from bs4 import BeautifulSoup
 
 import config
 from utils.robots import can_fetch
+from utils.stealth import random_delay, random_headers
 
 logger = logging.getLogger(__name__)
 
@@ -27,17 +40,13 @@ def search(region: str, category: str, max_results: int = None) -> list[dict]:
         return []
 
     try:
-        resp = requests.get(
-            url,
-            headers={"User-Agent": config.USER_AGENT},
-            timeout=config.REQUEST_TIMEOUT_SECONDS,
-        )
+        resp = requests.get(url, headers=random_headers(), timeout=config.REQUEST_TIMEOUT_SECONDS)
         resp.raise_for_status()
     except requests.RequestException as exc:
         logger.warning("Erreur de requête 411.ca (%s / %s): %s", region, category, exc)
         return []
     finally:
-        time.sleep(config.REQUEST_DELAY_SECONDS)
+        random_delay()
 
     soup = BeautifulSoup(resp.text, "lxml")
     city = region.split(" QC")[0].strip()

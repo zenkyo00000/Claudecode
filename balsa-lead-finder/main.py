@@ -15,7 +15,7 @@ from tqdm import tqdm
 
 import config
 from analyzers.scorer import score_lead
-from scrapers import canada411, google_maps, pages_jaunes, req_quebec, yelp
+from scrapers import canada411, google_maps, pages_jaunes, req_quebec
 from utils import checkpoint
 from utils.dedup import dedupe_leads
 
@@ -25,7 +25,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("main")
 
-SCRAPERS = [google_maps, pages_jaunes, canada411, yelp, req_quebec]
+SCRAPERS = [google_maps, pages_jaunes, canada411, req_quebec]
 
 
 def parse_args() -> argparse.Namespace:
